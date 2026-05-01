@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,8 +42,6 @@ import gbcorp.c999.novaframe.pro.data.model.ServiceModel
 import gbcorp.c999.novaframe.pro.ui.composable.shared.SPRBTContentWrapper
 import gbcorp.c999.novaframe.pro.ui.composable.shared.SPRBTEmptyView
 import gbcorp.c999.novaframe.pro.ui.state.NOFRDataUiState
-import gbcorp.c999.novaframe.pro.ui.theme.BackgroundWhite
-import gbcorp.c999.novaframe.pro.ui.theme.BlueAccent
 import gbcorp.c999.novaframe.pro.ui.viewmodel.NOFRServiceDetailsViewModel
 
 @Composable
@@ -92,97 +94,123 @@ private fun ServicesDetailsPopulated(
             .verticalScroll(rememberScrollState())
     ) {
         AsyncImage(
-            model = service.imageRes,
+            model = service.imageUrl,
             contentDescription = service.name,
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(280.dp)
-                .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+                .height(300.dp)
+                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
         )
         Column(modifier = Modifier.padding(20.dp)) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(BlueAccent.copy(alpha = 0.12f))
-                    .padding(horizontal = 12.dp, vertical = 5.dp)
-            ) {
+            // Category badge + duration row
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        service.category,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Icon(
+                    Icons.Rounded.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    service.category,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        color = BlueAccent,
-                        fontWeight = FontWeight.SemiBold
+                    "${service.durationMinutes} min",
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 service.name,
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Row {
-                Text(
-                    "From £${"%.0f".format(service.price)}",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        color = BlueAccent,
-                        fontWeight = FontWeight.Bold
-                    )
+            Text(
+                "From £${"%.0f".format(service.price)}",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
                 )
-                Text(
-                    "  ·  ${service.durationMinutes} min",
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-                )
-            }
+            )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 service.description,
-                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             )
             if (service.features.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     "What's Included",
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
-                        color = BlueAccent
+                        color = MaterialTheme.colorScheme.primary
                     )
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 service.features.forEach { feature ->
                     Row(
-                        modifier = Modifier.padding(vertical = 4.dp),
+                        modifier = Modifier.padding(vertical = 5.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            null,
-                            tint = BlueAccent,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.Star,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             feature,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = 10.dp)
+                            style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(28.dp))
-            Button(
+            Spacer(modifier = Modifier.height(32.dp))
+            FilledTonalButton(
                 onClick = { onNavigateToCheckout(service.id) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(26.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = BlueAccent,
-                    contentColor = BackgroundWhite
+                    .height(56.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
             ) {
+                Icon(
+                    Icons.Rounded.PhotoCamera,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     stringResource(R.string.button_book_consultation_text),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

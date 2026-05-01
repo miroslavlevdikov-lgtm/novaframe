@@ -1,8 +1,5 @@
 package gbcorp.c999.novaframe.pro.data.model
 
-import androidx.annotation.DrawableRes
-import java.time.LocalTime
-
 data class ServiceModel(
     val id: Int,
     val name: String,
@@ -11,5 +8,5 @@ data class ServiceModel(
     val category: String,
     val durationMinutes: Int = 90,
     val features: List<String> = emptyList(),
-    @DrawableRes val imageRes: Int,
+    val imageUrl: String,
 )

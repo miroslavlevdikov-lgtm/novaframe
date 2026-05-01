@@ -1,6 +1,5 @@
 package gbcorp.c999.novaframe.pro.ui.composable.screen.onboarding
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -13,13 +12,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,30 +41,34 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import gbcorp.c999.novaframe.pro.R
-import gbcorp.c999.novaframe.pro.ui.theme.BlueAccent
 import gbcorp.c999.novaframe.pro.ui.viewmodel.SPRBTOnboardingVM
 
 data class OnboardingContent(
     @field:StringRes val titleRes: Int,
     @field:StringRes val descriptionRes: Int,
-    @field:DrawableRes val imageRes: Int,
+    val imageUrl: String,
 )
 
 private val pages = listOf(
     OnboardingContent(
         titleRes = R.string.page_1_title,
         descriptionRes = R.string.page_1_description,
-        imageRes = R.drawable.onboarding_1
+        imageUrl = "https://images.unsplash.com/photo-1520975916090-3105956dac38?w=800",
     ),
     OnboardingContent(
         titleRes = R.string.page_2_title,
         descriptionRes = R.string.page_2_description,
-        imageRes = R.drawable.onboarding_2
+        imageUrl = "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800",
     ),
     OnboardingContent(
         titleRes = R.string.page_3_title,
         descriptionRes = R.string.page_3_description,
-        imageRes = R.drawable.onboarding_3
+        imageUrl = "https://images.unsplash.com/photo-1500039436846-25ae2f11882e?w=800",
+    ),
+    OnboardingContent(
+        titleRes = R.string.page_4_title,
+        descriptionRes = R.string.page_4_description,
+        imageUrl = "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=800",
     ),
 )
 
@@ -94,71 +100,103 @@ fun OnboardingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AsyncImage(
-                    model = content.imageRes,
+                    model = content.imageUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                )
-                Spacer(modifier = Modifier.height(28.dp))
-                Text(
-                    stringResource(content.titleRes),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 32.dp)
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    stringResource(content.descriptionRes),
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 32.dp)
+                        .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
                 )
                 Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    stringResource(content.titleRes),
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    ),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 28.dp)
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    stringResource(content.descriptionRes),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 28.dp)
+                )
+                Spacer(modifier = Modifier.height(36.dp))
             }
         }
+
+        // Pill-style page indicators
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             repeat(pages.size) { i ->
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
-                        .size(if (pagerState.currentPage == i) 10.dp else 7.dp)
-                        .clip(CircleShape)
-                        .background(if (pagerState.currentPage == i) BlueAccent else MaterialTheme.colorScheme.outline)
+                        .height(5.dp)
+                        .width(if (pagerState.currentPage == i) 28.dp else 10.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(
+                            if (pagerState.currentPage == i)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.outline
+                        )
                 )
             }
         }
         Spacer(modifier = Modifier.height(20.dp))
-        Button(
+        FilledTonalButton(
             onClick = {
                 if (pagerState.currentPage < pages.size - 1) scope.launch {
-                    pagerState.animateScrollToPage(
-                        pagerState.currentPage + 1
-                    )
+                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
                 }
                 else viewModel.setOnboarded()
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .height(52.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = BlueAccent),
+                .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
         ) {
-            Text(
-                if (pagerState.currentPage < pages.size - 1) stringResource(R.string.next_button_title) else stringResource(
-                    R.string.start_button_title
-                ),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-            )
+            if (pagerState.currentPage < pages.size - 1) {
+                Text(
+                    stringResource(R.string.next_button_title),
+                    style = MaterialTheme.typography.labelLarge
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Rounded.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.height(18.dp)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = null,
+                    modifier = Modifier.height(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.start_button_title),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
         }
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(44.dp))
     }
 }

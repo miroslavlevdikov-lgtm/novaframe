@@ -5,21 +5,23 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val SpiritbeColorScheme = lightColorScheme(
-    primary = BlueAccent,
-    onPrimary = BackgroundWhite,
-    primaryContainer = BlueLight.copy(alpha = 0.15f),
-    onPrimaryContainer = NavyDeep,
-    secondary = NavyDeep,
-    onSecondary = BackgroundWhite,
-    background = BackgroundWhite,
-    onBackground = DarkSlate,
-    surface = SurfaceAlt,
-    onSurface = DarkSlate,
-    surfaceVariant = SurfaceAlt,
-    onSurfaceVariant = MutedSlate,
-    outline = LightBorder,
+    primary = TealDeep,
+    onPrimary = ParchmentLight,
+    primaryContainer = TealLight,
+    onPrimaryContainer = InkDark,
+    secondary = TealMedium,
+    onSecondary = ParchmentLight,
+    secondaryContainer = TealLight,
+    onSecondaryContainer = InkDark,
+    background = ParchmentLight,
+    onBackground = InkDark,
+    surface = ParchmentSurface,
+    onSurface = InkDark,
+    surfaceVariant = TealLight,
+    onSurfaceVariant = SlateMuted,
+    outline = BorderSoft,
     error = ErrorRed,
-    onError = BackgroundWhite,
+    onError = ParchmentLight,
 )
 
 @Composable
